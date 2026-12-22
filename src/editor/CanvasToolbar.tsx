@@ -182,7 +182,11 @@ export function CanvasToolbar() {
   async function handleExport() {
     setExporting(true)
     try {
-      const html = await exportToHTML(config, { settings: activeProject?.settings })
+      // Export the page currently open in the editor, not the stale legacy config.blocks array.
+      const activePageBlocks =
+        config.pages?.find((page) => page.id === activePageId)?.blocks ?? config.blocks
+      const exportConfig = { ...config, blocks: activePageBlocks }
+      const html = await exportToHTML(exportConfig, { settings: activeProject?.settings })
       const filename = `${(activeProject?.name || config.name || 'site').toLowerCase().replace(/\s+/g, '-')}.html`
       downloadHTML(html, filename)
       toast('HTML exported')
