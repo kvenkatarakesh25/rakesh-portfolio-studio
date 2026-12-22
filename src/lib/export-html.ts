@@ -1149,6 +1149,101 @@ ${logosHtml}
 // ---------------------------------------------------------------------------
 // Block dispatcher
 // ---------------------------------------------------------------------------
+function renderDivider(block: BlockConfig): string {
+  const height = Number(prop(block.props, 'height', 60))
+  const width = prop<string>(block.props, 'width', 'full')
+  const style =
+    block.variant === 'space'
+      ? ''
+      : block.variant === 'dots'
+        ? 'border-top: 3px dotted var(--color-border-default);'
+        : 'border-top: 1px solid var(--color-border-default);'
+
+  return `<div style="height:${height}px; width:${escapeHtml(width)}; ${style}"></div>`
+}
+
+function renderBanner(block: BlockConfig): string {
+  const text = escapeHtml(prop(block.props, 'text', 'Announcement'))
+  const linkText = prop<string>(block.props, 'linkText', '')
+  const linkUrl = prop<string>(block.props, 'linkUrl', '#')
+
+  return `<section class="px-6 py-3 text-center bg-bg-2 border-b border-border-default">
+    <span class="text-sm">${text}</span>
+    ${linkText ? renderLink(linkText, linkUrl, 'ml-2 text-green underline text-sm') : ''}
+  </section>`
+}
+
+function renderContent(block: BlockConfig): string {
+  const body = prop<string>(block.props, 'body', '')
+  const title = escapeHtml(prop(block.props, 'title', ''))
+
+  return `<section class="px-6 md:px-10 py-12 md:py-16">
+    <div class="max-w-3xl mx-auto">
+      ${title ? `<h2 class="text-2xl font-bold mb-5">${title}</h2>` : ''}
+      <div class="text-text-2 leading-relaxed whitespace-pre-wrap">${escapeHtml(body)}</div>
+    </div>
+  </section>`
+}
+
+function renderImage(block: BlockConfig): string {
+  const src = prop<string>(block.props, 'src', '')
+  const alt = escapeHtml(prop(block.props, 'alt', ''))
+  const title = escapeHtml(prop(block.props, 'title', ''))
+  const subtitle = escapeHtml(prop(block.props, 'subtitle', ''))
+
+  if (!src) return ''
+
+  return `<section class="px-6 md:px-10 py-12 text-center">
+    ${title ? `<h2 class="text-2xl font-bold mb-2">${title}</h2>` : ''}
+    ${subtitle ? `<p class="text-text-2 mb-6">${subtitle}</p>` : ''}
+    <img src="${escapeHtml(src)}" alt="${alt}" class="max-w-full h-auto mx-auto rounded-xl object-cover" />
+  </section>`
+}
+
+function renderVideo(block: BlockConfig): string {
+  const url = prop<string>(block.props, 'url', '')
+  const title = escapeHtml(prop(block.props, 'title', ''))
+
+  if (!url) return ''
+
+  const videoId = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?/]+)/)?.[1]
+  const embedUrl = block.variant === 'vimeo'
+    ? `https://player.vimeo.com/video/${url.split('/').filter(Boolean).pop()}`
+    : videoId
+      ? `https://www.youtube.com/embed/${videoId}`
+      : ''
+
+  if (!embedUrl) return ''
+
+  return `<section class="px-6 md:px-10 py-12">
+    ${title ? `<h2 class="text-2xl font-bold text-center mb-6">${title}</h2>` : ''}
+    <div class="max-w-4xl mx-auto aspect-video">
+      <iframe src="${embedUrl}" class="w-full h-full rounded-xl" allowfullscreen></iframe>
+    </div>
+  </section>`
+}
+
+function renderGallery(block: BlockConfig): string {
+  const title = escapeHtml(prop(block.props, 'title', ''))
+  const images = prop<{ src: string; alt?: string; caption?: string }[]>(
+    block.props,
+    'images',
+    []
+  )
+
+  const items = images
+    .filter((item) => item.src)
+    .map((item) => `<figure>
+      <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || '')}" class="w-full h-56 object-cover rounded-xl" />
+      ${item.caption ? `<figcaption class="text-sm text-text-2 mt-2">${escapeHtml(item.caption)}</figcaption>` : ''}
+    </figure>`)
+    .join('\n')
+
+  return `<section class="px-6 md:px-10 py-12">
+    ${title ? `<h2 class="text-2xl font-bold text-center mb-8">${title}</h2>` : ''}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">${items}</div>
+  </section>`
+}
 
 function renderBlock(block: BlockConfig): string {
   switch (block.type) {
@@ -1178,6 +1273,18 @@ function renderBlock(block: BlockConfig): string {
       return renderNewsletter(block)
     case 'logocloud':
       return renderLogoCloud(block)
+          case 'divider':
+      return renderDivider(block)
+    case 'banner':
+      return renderBanner(block)
+    case 'content':
+      return renderContent(block)
+    case 'image':
+      return renderImage(block)
+    case 'video':
+      return renderVideo(block)
+    case 'gallery':
+      return renderGallery(block)
     default:
       return `  <!-- Unknown block type: ${escapeHtml(block.type)} -->`
   }
