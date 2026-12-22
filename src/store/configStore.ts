@@ -164,7 +164,12 @@ export const useConfigStore = create<ConfigState>()(
         set({ config: { ...config, pages }, activePageId: pages[0]?.id ?? 'page-home', undoStack: [], redoStack: [] })
       },
 
-      setActivePage: (id) => set({ activePageId: id }),
+      setActivePage: (id) =>
+        set((state) => ({
+          activePageId: id,
+          // Keep the legacy blocks array aligned with the page selected in the editor.
+          config: { ...state.config, blocks: getPageBlocks(state.config, id) },
+        })),
 
       getActivePageBlocks: () => {
         const state = get()
@@ -265,7 +270,11 @@ export const useConfigStore = create<ConfigState>()(
           const newActiveId = state.activePageId === id ? newPages[0].id : state.activePageId
           return {
             ...pushUndo(state, 'Remove page'),
-            config: { ...state.config, pages: newPages, blocks: newPages[0].blocks },
+            config: {
+              ...state.config,
+              pages: newPages,
+              blocks: newPages.find((page) => page.id === newActiveId)?.blocks ?? newPages[0].blocks,
+            },
             activePageId: newActiveId,
           }
         }),
