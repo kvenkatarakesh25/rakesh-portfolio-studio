@@ -67,7 +67,7 @@ describe('exportSiteToHTML', () => {
           variant: 'prose',
           props: {
             title: 'About Me',
-            body: '## Background\\nI am **Rakesh**.\\n- ECT student\\n- Learning ML',
+            body: '## Background\nI am **Rakesh**.\n- ECT student\n- Learning ML',
           },
         },
       ],
