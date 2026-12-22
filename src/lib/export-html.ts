@@ -1176,8 +1176,8 @@ function renderBanner(block: BlockConfig): string {
 function renderInlineMarkdown(text: string): string {
   // Escape first so user content can never inject HTML into the exported page.
   return escapeHtml(text)
-    .replace(/\\*\\*(.+?)\\*\\*/g, '<strong class="font-semibold text-text-0">$1</strong>')
-    .replace(/\\*(.+?)\\*/g, '<em>$1</em>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-text-0">$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
 }
 
 function renderMarkdownHtml(markdown: string): string {
@@ -1191,7 +1191,7 @@ function renderMarkdownHtml(markdown: string): string {
     }
   }
 
-  for (const line of markdown.split('\\n')) {
+  for (const line of markdown.split('\n')) {
     const trimmed = line.trim()
     if (!trimmed) {
       flushList()
@@ -1212,7 +1212,7 @@ function renderMarkdownHtml(markdown: string): string {
   }
 
   flushList()
-  return output.join('\\n')
+  return output.join('\n')
 }
 
 function renderContent(block: BlockConfig): string {
