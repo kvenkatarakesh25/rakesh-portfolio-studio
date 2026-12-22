@@ -1173,6 +1173,48 @@ function renderBanner(block: BlockConfig): string {
   </section>`
 }
 
+function renderInlineMarkdown(text: string): string {
+  // Escape first so user content can never inject HTML into the exported page.
+  return escapeHtml(text)
+    .replace(/\\*\\*(.+?)\\*\\*/g, '<strong class="font-semibold text-text-0">$1</strong>')
+    .replace(/\\*(.+?)\\*/g, '<em>$1</em>')
+}
+
+function renderMarkdownHtml(markdown: string): string {
+  const output: string[] = []
+  let listItems: string[] = []
+
+  const flushList = () => {
+    if (listItems.length) {
+      output.push(`<ul class="list-disc list-inside space-y-1 mb-4 text-text-1">${listItems.map((item) => `<li>${renderInlineMarkdown(item)}</li>`).join('')}</ul>`)
+      listItems = []
+    }
+  }
+
+  for (const line of markdown.split('\\n')) {
+    const trimmed = line.trim()
+    if (!trimmed) {
+      flushList()
+      continue
+    }
+    if (trimmed.startsWith('### ')) {
+      flushList()
+      output.push(`<h3 class="text-lg font-semibold mb-2 mt-4">${renderInlineMarkdown(trimmed.slice(4))}</h3>`)
+    } else if (trimmed.startsWith('## ')) {
+      flushList()
+      output.push(`<h2 class="text-xl font-semibold mb-3 mt-5">${renderInlineMarkdown(trimmed.slice(3))}</h2>`)
+    } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+      listItems.push(trimmed.slice(2))
+    } else {
+      flushList()
+      output.push(`<p class="text-text-1 leading-relaxed mb-3">${renderInlineMarkdown(trimmed)}</p>`)
+    }
+  }
+
+  flushList()
+  return output.join('\\n')
+}
+
 function renderContent(block: BlockConfig): string {
   const body = prop<string>(block.props, 'body', '')
   const title = escapeHtml(prop(block.props, 'title', ''))
@@ -1180,7 +1222,7 @@ function renderContent(block: BlockConfig): string {
   return `<section class="px-6 md:px-10 py-12 md:py-16">
     <div class="max-w-3xl mx-auto">
       ${title ? `<h2 class="text-2xl font-bold mb-5">${title}</h2>` : ''}
-      <div class="text-text-2 leading-relaxed whitespace-pre-wrap">${escapeHtml(body)}</div>
+      <div class="text-text-2 leading-relaxed">${renderMarkdownHtml(body)}</div>
     </div>
   </section>`
 }
